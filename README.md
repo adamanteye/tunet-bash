@@ -42,6 +42,35 @@ EOF
 sudo apt-get update && sudo apt-get install tunet-bash
 ```
 
+#### Nix
+
+在仓库根目录可以直接运行, 构建和检查:
+
+```sh
+nix run . -- --help
+nix build
+nix flake check
+```
+
+在 NixOS flake 中, 将本仓库加入 inputs:
+
+```nix
+inputs.tunet-bash.url = "github:adamanteye/tunet-bash";
+inputs.tunet-bash.inputs.nixpkgs.follows = "nixpkgs";
+```
+
+通过 `nixosSystem.specialArgs = { inherit inputs; };` 将 flake 输入传给模块后, 可以安装命令并启用随包提供的校园网认证定时任务:
+
+```nix
+{ inputs, pkgs, ... }:
+{
+  nixpkgs.overlays = [ inputs.tunet-bash.overlays.default ];
+  environment.systemPackages = [ pkgs.tunet-bash ];
+  systemd.packages = [ pkgs.tunet-bash ];
+  systemd.timers.tunet-bash.wantedBy = [ "timers.target" ];
+}
+```
+
 ### 从源码安装
 
 ```sh

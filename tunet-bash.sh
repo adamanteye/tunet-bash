@@ -170,6 +170,13 @@ check_user() {
 	fi
 }
 
+require_pass() {
+	if ! command -v pass >/dev/null 2>&1; then
+		log_error "pass password manager is unavailable"
+		exit 1
+	fi
+}
+
 check_pass() {
 	PASSNAME=${PASSNAME:-"$TUNET_PASSNAME"}
 	PASSWORD=${PASSWORD:-"$TUNET_PASSWORD"}
@@ -182,7 +189,8 @@ check_pass() {
 		fi
 	else
 		log_debug "passname: $PASSNAME"
-		PASSWORD="$(pass show "$PASSNAME")"
+		require_pass
+		PASSWORD="$(pass show "$PASSNAME")" || exit 1
 	fi
 }
 
@@ -255,6 +263,7 @@ post_info() {
 }
 
 check_perm() {
+	[[ ${TUNET_SKIP_CACHED_CREDENTIALS:-0} == 1 ]] && return 0
 	if [ -f "$CACHE_DIR/passwd" ]; then
 		if [ "$(stat -c "%a" "$CACHE_DIR/passwd")" != 600 ]; then
 			log_error "permission is too open: $CACHE_DIR/passwd"
@@ -595,6 +604,10 @@ EOF
 }
 
 config() {
+	if [[ "$use_passname" == yes ]]; then
+		require_pass
+	fi
+	umask 077
 	while [[ -z $USERNAME ]]; do
 		# shellcheck disable=SC2162
 		read -p "username: " USERNAME

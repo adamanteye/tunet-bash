@@ -71,7 +71,7 @@ $(package).1: man/$(package).1.scd
 
 $(package).1.gz: $(package).1
 	$(call log,GZIP,$@)
-	$(Q)gzip -c $< > $@
+	$(Q)gzip -n -c $< > $@
 
 help:
 	@echo "Targets:"
