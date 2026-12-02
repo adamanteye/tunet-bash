@@ -44,12 +44,11 @@ sudo apt-get update && sudo apt-get install tunet-bash
 
 #### Nix
 
-在仓库根目录可以直接运行, 构建和检查:
+在仓库根目录可以直接运行和构建:
 
 ```sh
 nix run . -- --help
 nix build
-nix flake check
 ```
 
 在 NixOS flake 中, 将本仓库加入 inputs:
